@@ -131,11 +131,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <button onClick={() => productsCount === 0 && onOpenAddProduct ? onOpenAddProduct('') : onOpenStockIn()} className="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-600/20 active:scale-[0.98] transition min-h-[46px]">
               <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"><Plus className="w-3.5 h-3.5 text-white stroke-[3]" /></div>
-              <span className="text-white font-bold">Pembelian (Masuk)</span>
+              <span className="text-white font-bold">Barang</span>
             </button>
             <button onClick={() => productsCount === 0 && onOpenAddProduct ? onOpenAddProduct('') : onOpenStockOut()} className="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-[0.98] transition min-h-[46px]">
               <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"><Minus className="w-3.5 h-3.5 text-white stroke-[3]" /></div>
-              <span className="text-white font-bold">Penjualan (Keluar)</span>
+              <span className="text-white font-bold">Kasir</span>
             </button>
           </div>
 
@@ -180,18 +180,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
 
-        {/* Filter Tabs: Semua | Pembelian | Penjualan */}
+        {/* Filter Tabs: Semua | Barang | Kasir */}
         <div className="flex bg-stone-100 p-1 rounded-xl mb-3">
           <button onClick={() => { setCurrentPage(1); setFilterType('ALL'); }} className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${filterType === 'ALL' ? 'bg-white text-slate-900 shadow-xs' : 'text-stone-500'}`}>
             Semua ({mutations.length})
           </button>
           <button onClick={() => { setCurrentPage(1); setFilterType('IN'); }} className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 ${filterType === 'IN' ? 'bg-white text-emerald-700 shadow-xs' : 'text-stone-500'}`}>
             <ArrowDownLeft className="w-3 h-3" />
-            <span>Pembelian</span>
+            <span>Barang</span>
           </button>
           <button onClick={() => { setCurrentPage(1); setFilterType('OUT'); }} className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 ${filterType === 'OUT' ? 'bg-white text-red-700 shadow-xs' : 'text-stone-500'}`}>
             <ArrowUpRight className="w-3 h-3" />
-            <span>Penjualan</span>
+            <span>Kasir</span>
           </button>
         </div>
 
@@ -205,9 +205,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <p className="text-xs text-stone-500 mt-1 max-w-[260px] mx-auto">
               {productsCount === 0
                 ? 'Tambahkan material pertama Anda langsung dari dashboard untuk mulai mencatat transaksi.'
-                : filterType === 'IN' ? 'Belum ada pembelian material (stok masuk) hari ini.'
-                  : filterType === 'OUT' ? 'Belum ada penjualan material (stok keluar) hari ini.'
-                  : 'Gunakan tombol "Pembelian" atau "Penjualan" di atas untuk mencatat material.'}
+                : filterType === 'IN' ? 'Belum ada catatan barang masuk hari ini.'
+                  : filterType === 'OUT' ? 'Belum ada transaksi kasir (barang keluar) hari ini.'
+                  : 'Gunakan tombol "Barang" atau "Kasir" di atas untuk mencatat material.'}
             </p>
             {productsCount === 0 && onOpenAddProduct && (
               <button type="button" onClick={() => onOpenAddProduct('')} className="mt-3.5 inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md shadow-orange-600/20 active:scale-95 transition min-h-[42px]">

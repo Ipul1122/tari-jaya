@@ -17,12 +17,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onSwitchType,
 }) => {
   return (
-    <div className="shrink-0 bg-white sm:rounded-t-2xl border-b border-stone-200">
-      {/* Mobile drag bar */}
-      <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
-        <div className="w-12 h-1.5 rounded-full bg-stone-300" />
-      </div>
-
+    <div className="shrink-0 bg-white border-b border-stone-200">
       {/* Main Header Row */}
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center space-x-2.5">
@@ -39,7 +34,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           </div>
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              {isStockIn ? 'Catat Barang Masuk (Beli)' : 'Catat Barang Keluar (Jual)'}
+              {isStockIn ? 'Barang (Stok Masuk)' : 'Kasir (Barang Keluar)'}
             </h2>
             <p className="text-[11px] text-stone-500 font-medium">
               {itemsCount > 0

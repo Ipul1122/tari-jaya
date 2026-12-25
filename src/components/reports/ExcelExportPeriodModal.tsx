@@ -147,8 +147,8 @@ export const ExcelExportPeriodModal: React.FC<ExcelExportPeriodModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fade-in">
-      <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col pt-safe pb-safe animate-fade-in">
+      <div className="w-full h-full bg-white overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
           <div className="flex items-center space-x-2.5">

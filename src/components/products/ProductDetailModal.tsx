@@ -75,16 +75,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       : mutations;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in">
-      <div className="w-full max-w-lg bg-[#FAF8F5] border border-stone-200 rounded-t-3xl sm:rounded-2xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl animate-slide-up text-slate-900 pb-safe">
-        
-        {/* Pull Handle for Mobile */}
-        <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
-          <div className="w-12 h-1.5 rounded-full bg-stone-300" />
-        </div>
-
+    <div className="fixed inset-0 z-50 bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
+      <div className="w-full h-full bg-[#FAF8F5] flex flex-col text-slate-900">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200 bg-white sm:rounded-t-2xl shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200 bg-white shrink-0">
           <div className="flex items-center space-x-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
               <Boxes className="w-5 h-5" />

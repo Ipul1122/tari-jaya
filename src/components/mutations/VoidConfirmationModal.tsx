@@ -49,9 +49,9 @@ export const VoidConfirmationModal: React.FC<VoidConfirmationModalProps> = ({
   const isKasbon = !!linkedDebt || (mutation.notes && mutation.notes.toLowerCase().includes('kasbon'));
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-60 bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
       <div
-        className="w-full max-w-sm bg-[#FAF8F5] border border-stone-200 rounded-3xl shadow-2xl p-5 space-y-4 animate-scale-up text-slate-900"
+        className="w-full h-full bg-[#FAF8F5] p-5 flex flex-col justify-between overflow-y-auto text-slate-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="void-modal-title"

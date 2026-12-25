@@ -71,9 +71,9 @@ export const DebtPaymentModal: React.FC<DebtPaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col pt-safe pb-safe animate-fade-in">
       <div 
-        className="w-full max-w-sm rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="w-full h-full flex flex-col bg-white overflow-y-auto"
         role="dialog"
         aria-modal="true"
       >

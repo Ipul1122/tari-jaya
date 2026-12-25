@@ -220,7 +220,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 pt-safe pb-safe animate-fade-in print:p-0 print:bg-white print:static">
+    <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in print:p-0 print:bg-white print:static">
       <style>{`
         @media print {
           body * {
@@ -247,7 +247,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       `}</style>
 
       <div 
-        className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl flex flex-col max-h-[85vh] sm:max-h-[88vh] overflow-hidden my-auto animate-slide-up print:shadow-none print:border-none print:max-h-none print:w-full print:bg-white print:overflow-visible"
+        className="w-full h-full bg-[#FAF8F5] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none print:w-full print:bg-white print:overflow-visible"
         role="dialog"
         aria-modal="true"
       >

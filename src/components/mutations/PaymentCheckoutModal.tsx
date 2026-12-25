@@ -154,14 +154,14 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-[60] bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
       <div 
-        className="w-full max-w-lg bg-[#FAF8F5] border border-stone-200 rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up text-slate-900 pb-safe"
+        className="w-full h-full flex flex-col text-slate-900"
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-stone-200 bg-white sm:rounded-t-2xl shrink-0">
+        <div className="flex items-center justify-between px-4 py-3.5 border-b border-stone-200 bg-white shrink-0">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Pembayaran & Konfirmasi</h3>
             <p className="text-[11px] text-stone-500 font-medium">

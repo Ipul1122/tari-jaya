@@ -159,9 +159,9 @@ export const QuickInOutDrawer: React.FC<QuickInOutDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-50 bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
       <div 
-        className="w-full max-w-lg bg-[#FAF8F5] border border-stone-200 rounded-t-3xl sm:rounded-2xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl animate-slide-up text-slate-900 pb-safe"
+        className="w-full h-full flex flex-col text-slate-900"
         role="dialog"
         aria-modal="true"
       >
