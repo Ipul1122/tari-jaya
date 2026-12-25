@@ -5,6 +5,7 @@ export interface PairedBluetoothPrinter {
   name: string;
   address: string;
   isPrinterLike?: boolean;
+  deviceType?: string;
 }
 
 interface AndroidThermalPrintBridge {
@@ -146,7 +147,7 @@ export function clearSavedPrinter(): void {
   }
 }
 
-export function printThermalReceipt(macAddress: string, receipt: ReceiptData): Promise<void> {
+export function printRawEscPosBase64(macAddress: string, base64: string): Promise<void> {
   const bridge = typeof window !== 'undefined' ? window.AndroidThermalPrint : undefined;
   if (!bridge) {
     return Promise.reject(new Error('Printer Bluetooth hanya tersedia di aplikasi Android.'));
@@ -154,7 +155,6 @@ export function printThermalReceipt(macAddress: string, receipt: ReceiptData): P
 
   ensureGlobalResultHandler();
 
-  const base64 = buildEscPosReceiptBase64(receipt);
   const callbackId = `tp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
   return new Promise((resolve, reject) => {
@@ -166,4 +166,30 @@ export function printThermalReceipt(macAddress: string, receipt: ReceiptData): P
     pendingCallbacks.set(callbackId, { resolve, reject, timer });
     bridge.printEscPos(macAddress, base64, callbackId);
   });
+}
+
+export function printThermalReceipt(macAddress: string, receipt: ReceiptData): Promise<void> {
+  return printRawEscPosBase64(macAddress, buildEscPosReceiptBase64(receipt));
+}
+
+export function printTestThermalReceipt(macAddress: string): Promise<void> {
+  const lines = [
+    0x1b, 0x40,       // ESC @ init
+    0x1b, 0x61, 0x01, // Center
+    0x1b, 0x45, 0x01, // Bold ON
+  ];
+  const push = (str: string) => {
+    for (let i = 0; i < str.length; i++) lines.push(str.charCodeAt(i) & 0x7f);
+    lines.push(0x0a);
+  };
+  push('TARI JAYA');
+  lines.push(0x1b, 0x45, 0x00); // Bold OFF
+  push('--------------------------------');
+  push('TEST PRINTER 58MM BERHASIL!');
+  push('Bluetooth siap cetak struk.');
+  push('--------------------------------');
+  lines.push(0x1b, 0x64, 0x04); // Feed 4 lines
+
+  const binary = String.fromCharCode(...lines);
+  return printRawEscPosBase64(macAddress, btoa(binary));
 }

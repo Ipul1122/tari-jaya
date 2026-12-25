@@ -49,15 +49,15 @@ export const VoidConfirmationModal: React.FC<VoidConfirmationModalProps> = ({
   const isKasbon = !!linkedDebt || (mutation.notes && mutation.notes.toLowerCase().includes('kasbon'));
 
   return (
-    <div className="fixed inset-0 z-60 bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
+    <div className="fixed inset-0 z-[90] bg-[#FAF8F5] flex flex-col pt-safe pb-safe animate-fade-in">
       <div
-        className="w-full h-full bg-[#FAF8F5] p-5 flex flex-col justify-between overflow-y-auto text-slate-900"
+        className="w-full h-full bg-[#FAF8F5] flex flex-col text-slate-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="void-modal-title"
       >
         {/* Header */}
-        <div className="flex items-start justify-between">
+        <div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-stone-200 shrink-0">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-red-100 border border-red-200 text-red-600 flex items-center justify-center shrink-0 shadow-2xs">
               <AlertTriangle className="w-5 h-5 stroke-[2.5]" />
@@ -82,7 +82,9 @@ export const VoidConfirmationModal: React.FC<VoidConfirmationModalProps> = ({
           </button>
         </div>
 
-        {/* Customer Box (for Sales) */}
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {/* Customer Box (for Sales) */}
         {isOut && (
           <div className="p-3 rounded-2xl bg-white border border-stone-200/90 shadow-2xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
@@ -148,8 +150,8 @@ export const VoidConfirmationModal: React.FC<VoidConfirmationModalProps> = ({
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center space-x-2 pt-1">
+        {/* Action Buttons Footer */}
+        <div className="p-4 bg-white border-t border-stone-200 flex items-center space-x-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -171,6 +173,7 @@ export const VoidConfirmationModal: React.FC<VoidConfirmationModalProps> = ({
             )}
             <span>Ya, Batalkan</span>
           </button>
+        </div>
         </div>
       </div>
     </div>

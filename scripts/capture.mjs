@@ -128,11 +128,12 @@ console.log('Mobile viewport configured.');
 
 // Seed database with realistic material building store data
 console.log('Seeding IndexedDB with Tari Jaya materials...');
+await sleep(1500);
 await sendCommand('Runtime.evaluate', {
   awaitPromise: true,
   expression: `(async () => {
     return new Promise((resolve, reject) => {
-      const openReq = indexedDB.open('OfflineStoreInventoryDB', 2);
+      const openReq = indexedDB.open('OfflineStoreInventoryDB');
       openReq.onsuccess = async () => {
         const db = openReq.result;
         const tx = db.transaction(['categories', 'products', 'stock_mutations', 'debts', 'settings'], 'readwrite');
@@ -451,7 +452,7 @@ await captureScreenshot('01-dashboard-utama.jpg');
 console.log('2. Opening Modal Tambah Material...');
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Material Baru') || b.textContent.includes('Tambah Material'));
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Barang Baru') || b.textContent.includes('Material Baru') || b.textContent.includes('Tambah Material'));
     if (btn) btn.click();
   })()`
 });
@@ -497,7 +498,7 @@ await sleep(800);
 console.log('3. Opening Barang Masuk (Stock In)...');
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Barang Masuk') || b.textContent.includes('+ Masuk'));
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Barang' || b.textContent.includes('Barang Masuk') || b.textContent.includes('+ Masuk'));
     if (btn) btn.click();
   })()`
 });
@@ -517,7 +518,7 @@ await sleep(800);
 console.log('4. Opening Barang Keluar (Kasir/Stock Out)...');
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Barang Keluar') || b.textContent.includes('- Keluar'));
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kasir' || b.textContent.includes('Barang Keluar') || b.textContent.includes('- Keluar'));
     if (btn) btn.click();
   })()`
 });
@@ -603,6 +604,17 @@ await sendCommand('Runtime.evaluate', {
 });
 await sleep(1200);
 await captureScreenshot('09-laporan-finansial-cadangan.jpg');
+
+// 10. Capture Pengaturan Ukuran Tampilan
+console.log('10. Opening Pengaturan Ukuran Tampilan...');
+await sendCommand('Runtime.evaluate', {
+  expression: `(() => {
+    const btn = document.querySelector('button[aria-label="Pengaturan Ukuran Tampilan"]');
+    if (btn) btn.click();
+  })()`
+});
+await sleep(800);
+await captureScreenshot('10-pengaturan-ukuran-tampilan.jpg');
 
 console.log('All screenshots captured successfully!');
 

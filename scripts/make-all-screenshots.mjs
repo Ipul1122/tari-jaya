@@ -120,7 +120,7 @@ console.log('3. Opening Pembelian (Masuk) Drawer...');
 await reloadAndClean();
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Pembelian (Masuk)'));
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Barang' || b.textContent.includes('Pembelian (Masuk)'));
     if (btn) btn.click();
   })()`
 });
@@ -150,7 +150,7 @@ console.log('4. Opening Penjualan (Keluar) Drawer...');
 await reloadAndClean();
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Penjualan (Keluar)'));
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kasir' || b.textContent.includes('Penjualan (Keluar)'));
     if (btn) btn.click();
   })()`
 });

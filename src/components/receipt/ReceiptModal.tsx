@@ -10,6 +10,7 @@ import {
   getThermalPrinterStatus,
   isThermalBridgeAvailable,
   openBluetoothSettings,
+  printTestThermalReceipt,
   printThermalReceipt,
   requestBluetoothPermission,
   savePrinter,
@@ -54,6 +55,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   );
   const [pairedPrinters, setPairedPrinters] = useState<PairedBluetoothPrinter[]>([]);
   const [btStatusMessage, setBtStatusMessage] = useState<string | null>(null);
+  const [printError, setPrintError] = useState<string | null>(null);
   const hasThermalBridge = isThermalBridgeAvailable();
 
   useEffect(() => {
@@ -132,11 +134,29 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const handleSelectPrinter = (printer: PairedBluetoothPrinter) => {
     savePrinter(printer);
     setSavedPrinter(printer);
+    setPrintError(null);
     setShowPrinterPicker(false);
     showToast(`Printer dipilih: ${printer.name}`, 'success');
   };
 
+  const handleTestPrint = async () => {
+    if (!savedPrinter) return;
+    setPrintError(null);
+    setIsPrinting(true);
+    try {
+      await printTestThermalReceipt(savedPrinter.address);
+      showToast(`Test cetak berhasil ke ${savedPrinter.name}`, 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Test cetak gagal';
+      setPrintError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
   const handlePrint = async () => {
+    setPrintError(null);
     if (!hasThermalBridge) {
       printReceipt(currentReceipt);
       return;
@@ -153,12 +173,16 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     if (!status.hasPermission) {
       const granted = await requestBluetoothPermission();
       if (!granted) {
-        showToast('Izin Bluetooth diperlukan untuk mencetak struk', 'error');
+        const msg = 'Izin Bluetooth diperlukan untuk mencetak struk';
+        setPrintError(msg);
+        showToast(msg, 'error');
         return;
       }
     }
     if (!getThermalPrinterStatus().enabled) {
-      showToast('Aktifkan Bluetooth HP terlebih dahulu', 'error');
+      const msg = 'Aktifkan Bluetooth HP terlebih dahulu';
+      setPrintError(msg);
+      showToast(msg, 'error');
       setShowPrinterPicker(true);
       await refreshPairedPrinters();
       return;
@@ -170,6 +194,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       showToast(`Struk berhasil dicetak ke ${savedPrinter.name}`, 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal mencetak struk Bluetooth';
+      setPrintError(msg);
       showToast(msg, 'error');
     } finally {
       setIsPrinting(false);
@@ -333,18 +358,37 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Bluetooth className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                <span className="text-[11px] font-bold text-slate-700 truncate">
+                <span className="text-[11px] font-bold text-slate-700 break-words">
                   {savedPrinter ? `Printer: ${savedPrinter.name}` : 'Printer 58mm belum dipilih'}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleOpenPrinterPicker}
-                className="text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition shrink-0"
-              >
-                {showPrinterPicker ? 'Tutup' : savedPrinter ? 'Ganti' : 'Pilih Printer'}
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {savedPrinter && (
+                  <button
+                    type="button"
+                    onClick={handleTestPrint}
+                    disabled={isPrinting}
+                    className="text-[11px] font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 disabled:opacity-50 px-2 py-1 rounded-lg transition"
+                  >
+                    Test
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleOpenPrinterPicker}
+                  className="text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition"
+                >
+                  {showPrinterPicker ? 'Tutup' : savedPrinter ? 'Ganti' : 'Pilih Printer'}
+                </button>
+              </div>
             </div>
+
+            {printError && (
+              <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-700 flex items-start gap-1.5 leading-snug">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-red-600" />
+                <span className="break-words flex-1">{printError}</span>
+              </div>
+            )}
 
             {showPrinterPicker && (
               <div className="bg-white border border-stone-200 rounded-xl p-2.5 space-y-2 shadow-xs">
@@ -394,11 +438,16 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold truncate flex items-center gap-1.5">
+                            <p className="text-xs font-bold break-words flex items-center flex-wrap gap-1.5">
                               <span>{device.name}</span>
                               {device.isPrinterLike && (
                                 <span className="text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
                                   Printer
+                                </span>
+                              )}
+                              {device.deviceType && (
+                                <span className="text-[9px] font-bold uppercase bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">
+                                  {device.deviceType}
                                 </span>
                               )}
                             </p>
