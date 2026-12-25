@@ -8,7 +8,8 @@ import {
   DollarSign, 
   Database, 
   HardDrive, 
-  ShoppingBag
+  ShoppingBag,
+  Wallet
 } from 'lucide-react';
 
 interface ReportsViewProps {
@@ -68,6 +69,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onDataRestored }) => {
             colorScheme="emerald"
           />
         </div>
+
+        {/* Highlight Card: Laba Bersih (Siap Diambil) */}
+        <MetricCard
+          label="Laba Bersih (Siap Diambil)"
+          value={formatCurrency(summary.totalNetRealizedProfit)}
+          subValue={
+            summary.unpaidKasbonProfit > 0
+              ? `Uang cair tunai & DP masuk • ${formatCurrency(summary.unpaidKasbonProfit)} tertahan kasbon`
+              : '100% untung sudah cair tunai & aman diambil'
+          }
+          icon={<Wallet className="w-4 h-4" />}
+          colorScheme="emerald"
+        />
 
         <div className="grid grid-cols-2 gap-2.5">
           <MetricCard

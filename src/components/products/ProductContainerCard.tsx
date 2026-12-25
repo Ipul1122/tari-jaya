@@ -78,7 +78,7 @@ export const ProductContainerCard: React.FC<ProductContainerCardProps> = ({
             <span className="p-1 rounded-lg bg-orange-100 text-orange-700 shrink-0">
               <Boxes className="w-4 h-4" />
             </span>
-            <h3 className="text-sm font-extrabold text-slate-900 truncate">
+            <h3 className="text-sm font-extrabold text-slate-900 break-words leading-snug">
               {container.name}
             </h3>
           </div>

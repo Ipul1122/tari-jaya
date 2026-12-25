@@ -78,8 +78,8 @@ export const MutationListItem: React.FC<MutationListItemProps> = ({
           >
             {isIn ? <ArrowDownRight className="w-4 h-4 stroke-[2.5]" /> : <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />}
           </div>
-          <div className="truncate">
-            <h4 className="text-xs font-bold text-slate-900 truncate">{mutation.product_name}</h4>
+          <div className="min-w-0">
+            <h4 className="text-xs font-bold text-slate-900 break-words leading-snug">{mutation.product_name}</h4>
             <span className="text-[10px] text-stone-500 block font-medium">
               {formatDateTime(mutation.timestamp)}
             </span>
@@ -117,8 +117,8 @@ export const MutationListItem: React.FC<MutationListItemProps> = ({
       </div>
 
       {/* Notes & Void action (Text Button Delete/Void RED with Popover) */}
-      <div className="flex items-center justify-between pt-1 text-[11px]">
-        <span className="text-stone-500 italic truncate max-w-[200px]">
+      <div className="flex items-start justify-between gap-2 pt-1 text-[11px]">
+        <span className="text-stone-500 italic break-words leading-snug flex-1 min-w-0">
           {mutation.notes ? `"${mutation.notes}"` : 'Tanpa catatan'}
         </span>
 

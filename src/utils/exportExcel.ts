@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { db } from '../db/schema';
 import type { StockMutation, Product, Category, DebtRecord } from '../db/schema';
+import { calculateRealizedNetProfit } from '../hooks/useReports';
 import { formatDate, formatDateTime } from './formatters';
 
 interface ExportDataParams {
@@ -46,6 +47,7 @@ export async function exportReportsToExcel(params: ExportDataParams): Promise<st
     }
   }
 
+  const { totalNetRealizedProfit, unpaidKasbonProfit } = calculateRealizedNetProfit(mutations, allDebts);
   const netCashflow = totalOutValue - totalInValue;
   const marginPercentage = totalOutValue > 0 ? ((totalGrossProfit / totalOutValue) * 100).toFixed(1) + '%' : '0%';
 
@@ -61,6 +63,8 @@ export async function exportReportsToExcel(params: ExportDataParams): Promise<st
     { 'Parameter Laporan': 'Total Omzet Penjualan (Keluar)', 'Nilai': totalOutValue },
     { 'Parameter Laporan': 'Total Belanja Modal (Masuk)', 'Nilai': totalInValue },
     { 'Parameter Laporan': 'Estimasi Laba Kotor', 'Nilai': totalGrossProfit },
+    { 'Parameter Laporan': 'Laba Bersih (Siap Diambil / Sudah Cair)', 'Nilai': totalNetRealizedProfit },
+    { 'Parameter Laporan': 'Laba Tertahan di Kasbon Belum Lunas', 'Nilai': unpaidKasbonProfit },
     { 'Parameter Laporan': 'Margin Keuntungan', 'Nilai': marginPercentage },
     { 'Parameter Laporan': 'Net Arus Kas Kasir', 'Nilai': netCashflow },
     { 'Parameter Laporan': 'Total Kuantitas Barang Keluar', 'Nilai': totalOutQty },

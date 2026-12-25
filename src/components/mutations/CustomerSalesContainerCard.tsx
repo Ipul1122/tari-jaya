@@ -64,8 +64,8 @@ export const CustomerSalesContainerCard: React.FC<CustomerSalesContainerCardProp
 
           {/* Customer Name & Badges */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center space-x-2">
-              <h4 className="text-sm font-extrabold text-slate-900 truncate">
+            <div className="flex items-start flex-wrap gap-1.5">
+              <h4 className="text-sm font-extrabold text-slate-900 break-words leading-snug">
                 {container.customerName}
               </h4>
               {container.hasKasbon ? (
@@ -81,7 +81,7 @@ export const CustomerSalesContainerCard: React.FC<CustomerSalesContainerCardProp
               )}
             </div>
 
-            <p className="text-[11px] text-stone-500 font-medium mt-0.5 truncate">
+            <p className="text-[11px] text-stone-500 font-medium mt-0.5 break-words">
               {container.itemTypesCount} Jenis Barang • {formatNumber(container.totalUnits)} unit terjual
             </p>
           </div>
@@ -133,9 +133,9 @@ export const CustomerSalesContainerCard: React.FC<CustomerSalesContainerCardProp
                   className="p-2.5 rounded-xl bg-white border border-stone-200/80 shadow-xs flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center space-x-1.5">
-                      <ShoppingBag className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                      <p className="text-xs font-bold text-slate-900 truncate">
+                    <div className="flex items-start space-x-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                      <p className="text-xs font-bold text-slate-900 break-words leading-snug">
                         {m.product_name}
                       </p>
                     </div>
@@ -152,7 +152,7 @@ export const CustomerSalesContainerCard: React.FC<CustomerSalesContainerCardProp
                     </div>
 
                     {m.notes && (
-                      <p className="text-[10px] text-stone-500 mt-1 italic truncate">
+                      <p className="text-[10px] text-stone-500 mt-1 italic break-words leading-snug">
                         Catatan: {m.notes}
                       </p>
                     )}

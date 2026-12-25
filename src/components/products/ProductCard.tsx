@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           title="Klik untuk melihat detail & riwayat pasokan barang"
         >
           <div className="flex items-center space-x-1.5">
-            <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-snug truncate group-hover:text-orange-600 transition">
+            <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-snug break-words group-hover:text-orange-600 transition">
               {product.name}
             </h3>
             <Boxes className="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition shrink-0 opacity-0 group-hover:opacity-100" />
@@ -163,7 +163,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Product Notes if present */}
       {product.notes && (
-        <div className="mt-2 text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200/70 truncate">
+        <div className="mt-2 text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200/70 break-words leading-snug">
           <span className="font-semibold text-stone-500">Catatan: </span>
           <span>{product.notes}</span>
         </div>
@@ -176,7 +176,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 active:scale-[0.98] transition font-bold text-xs min-h-[44px]"
         >
           <Plus className="w-4 h-4 text-red-600 stroke-[3]" />
-          <span className="text-red-700 font-bold">Masuk</span>
+          <span className="text-red-700 font-bold">Barang</span>
         </button>
 
         <button
@@ -184,7 +184,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 active:scale-[0.98] transition font-bold text-xs min-h-[44px]"
         >
           <Minus className="w-4 h-4 text-emerald-600 stroke-[3]" />
-          <span className="text-emerald-700 font-bold">Keluar</span>
+          <span className="text-emerald-700 font-bold">Kasir</span>
         </button>
       </div>
     </div>

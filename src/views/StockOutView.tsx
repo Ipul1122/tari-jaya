@@ -123,7 +123,7 @@ export const StockOutView: React.FC<StockOutViewProps> = ({
           <span className="text-[9px] font-bold text-stone-500 uppercase tracking-wider block">
             Omzet Hari Ini
           </span>
-          <div className="text-xs font-black text-slate-900 mt-1 truncate">
+          <div className="text-xs font-black text-slate-900 mt-1 break-words">
             {formatCurrency(totalRevenueToday)}
           </div>
           <span className="text-[9px] text-stone-400 font-medium">pendapatan</span>
@@ -134,7 +134,7 @@ export const StockOutView: React.FC<StockOutViewProps> = ({
             <TrendingUp className="w-2.5 h-2.5" />
             <span>Laba Kotor</span>
           </span>
-          <div className="text-xs font-black text-emerald-800 mt-1 truncate">
+          <div className="text-xs font-black text-emerald-800 mt-1 break-words">
             {formatCurrency(totalProfitToday)}
           </div>
           <span className="text-[9px] text-emerald-600 font-medium">margin untung</span>
@@ -180,7 +180,7 @@ export const StockOutView: React.FC<StockOutViewProps> = ({
                   className="flex items-center justify-between p-2 rounded-xl hover:bg-stone-50 transition border border-stone-100"
                 >
                   <div className="min-w-0 flex-1 mr-2">
-                    <p className="text-xs font-bold text-slate-900 truncate">{p.name}</p>
+                    <p className="text-xs font-bold text-slate-900 break-words leading-snug">{p.name}</p>
                     <p className="text-[11px] text-stone-500">
                       Sisa stok: <span className={`font-bold ${p.current_stock <= 0 ? 'text-red-600' : 'text-slate-700'}`}>{p.current_stock}</span> • Jual: {formatCurrency(p.selling_price)}
                     </p>

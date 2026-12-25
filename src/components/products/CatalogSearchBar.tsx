@@ -28,9 +28,9 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
 }) => {
   return (
     <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-4 pt-3 pb-2 border-b border-stone-200 shadow-xs space-y-2">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2">
         {/* Main Search Input */}
-        <div className="relative flex-1">
+        <div className="relative w-full">
           <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -53,10 +53,10 @@ export const CatalogSearchBar: React.FC<CatalogSearchBarProps> = ({
         {/* Add Product Button */}
         <button
           onClick={onOpenAddModal}
-          className="flex items-center space-x-1.5 py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition shrink-0 min-h-[44px]"
+          className="w-full flex items-center justify-center space-x-1.5 py-2.5 px-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-600/20 active:scale-[0.99] transition min-h-[44px]"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span className="font-bold">Tambah</span>
+          <span className="font-bold">Tambah Barang</span>
         </button>
       </div>
 

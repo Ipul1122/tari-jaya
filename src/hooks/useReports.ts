@@ -1,17 +1,52 @@
 import { useState, useEffect, useCallback } from 'react';
 import { db } from '../db/schema';
-import type { StockMutation } from '../db/schema';
+import type { DebtRecord, StockMutation } from '../db/schema';
 
 export type ReportPeriod = 'today' | '7days' | 'month' | 'year' | 'all' | 'custom';
 
 export interface ReportSummary {
-  totalInValue: number;       // Modal yang dikeluarkan untuk barang masuk
-  totalOutValue: number;      // Omzet kotor dari barang keluar
-  totalGrossProfit: number;   // Total estimasi keuntungan kotor
-  totalInQty: number;         // Volume barang masuk (unit)
-  totalOutQty: number;        // Volume barang keluar (unit)
-  netCashflowEstimate: number;// Omzet Keluar - Belanja Masuk
+  totalInValue: number;           // Modal yang dikeluarkan untuk barang masuk
+  totalOutValue: number;          // Omzet kotor dari barang keluar
+  totalGrossProfit: number;       // Total estimasi keuntungan kotor
+  totalNetRealizedProfit: number; // Laba bersih yang uangnya sudah masuk/cair (siap diambil)
+  unpaidKasbonProfit: number;     // Porsi laba yang masih tertahan di kasbon belum lunas
+  totalInQty: number;             // Volume barang masuk (unit)
+  totalOutQty: number;            // Volume barang keluar (unit)
+  netCashflowEstimate: number;    // Omzet Keluar - Belanja Masuk
   mutationCount: number;
+}
+
+export function calculateRealizedNetProfit(
+  mutations: StockMutation[],
+  debts: DebtRecord[]
+): { totalNetRealizedProfit: number; unpaidKasbonProfit: number } {
+  const debtByBatchId = new Map<string, DebtRecord>();
+  for (const d of debts) {
+    if (d.type === 'PIUTANG' && d.batch_id) {
+      debtByBatchId.set(d.batch_id, d);
+    }
+  }
+
+  let totalGrossProfit = 0;
+  let totalNetRealizedProfitRaw = 0;
+
+  for (const m of mutations) {
+    if (m.type !== 'OUT') continue;
+    totalGrossProfit += m.gross_profit;
+
+    let realizedRatio = 1;
+    if (m.batch_id) {
+      const linkedDebt = debtByBatchId.get(m.batch_id);
+      if (linkedDebt && linkedDebt.status !== 'PAID' && linkedDebt.total_amount > 0) {
+        realizedRatio = Math.max(0, Math.min(1, linkedDebt.paid_amount / linkedDebt.total_amount));
+      }
+    }
+    totalNetRealizedProfitRaw += m.gross_profit * realizedRatio;
+  }
+
+  const totalNetRealizedProfit = Math.round(totalNetRealizedProfitRaw);
+  const unpaidKasbonProfit = Math.max(0, totalGrossProfit - totalNetRealizedProfit);
+  return { totalNetRealizedProfit, unpaidKasbonProfit };
 }
 
 export function useReports(
@@ -25,6 +60,8 @@ export function useReports(
     totalInValue: 0,
     totalOutValue: 0,
     totalGrossProfit: 0,
+    totalNetRealizedProfit: 0,
+    unpaidKasbonProfit: 0,
     totalInQty: 0,
     totalOutQty: 0,
     netCashflowEstimate: 0,
@@ -35,7 +72,10 @@ export function useReports(
 
   const refresh = useCallback(async () => {
     try {
-      const allMutations = await db.stock_mutations.toArray();
+      const [allMutations, allDebts] = await Promise.all([
+        db.stock_mutations.toArray(),
+        db.debts.where('type').equals('PIUTANG').toArray(),
+      ]);
       const now = new Date();
 
       const filtered = allMutations.filter(m => {
@@ -100,10 +140,14 @@ export function useReports(
         }
       }
 
+      const { totalNetRealizedProfit, unpaidKasbonProfit } = calculateRealizedNetProfit(filtered, allDebts);
+
       setSummary({
         totalInValue,
         totalOutValue,
         totalGrossProfit,
+        totalNetRealizedProfit,
+        unpaidKasbonProfit,
         totalInQty,
         totalOutQty,
         netCashflowEstimate: totalOutValue - totalInValue,

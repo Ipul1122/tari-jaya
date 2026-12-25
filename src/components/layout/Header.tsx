@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import logoTariJaya from '../../assets/logo-tari-jaya.png';
-import { Menu } from 'lucide-react';
+import { Menu, Settings } from 'lucide-react';
 import { Sidebar } from './Sidebar';
+import { DisplaySettingsView } from './DisplaySettingsView';
+import { applyDisplayScale, getSavedDisplayScale } from '../../utils/displayScale';
 import type { AppPage } from '../../types/navigation';
 
 export interface HeaderProps {
@@ -26,6 +28,13 @@ export const Header: React.FC<HeaderProps> = ({
   historyCount = 0,
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDisplaySettingsOpen, setIsDisplaySettingsOpen] = useState(false);
+  const [scalePercent, setScalePercent] = useState<number>(() => getSavedDisplayScale());
+
+  const handleChangeScale = (nextPercent: number) => {
+    const applied = applyDisplayScale(nextPercent);
+    setScalePercent(applied);
+  };
 
   return (
     <>
@@ -59,9 +68,27 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {rightAction && <div className="flex items-center space-x-2">{rightAction}</div>}
+          <div className="flex items-center space-x-1.5 shrink-0">
+            {rightAction}
+            <button
+              type="button"
+              onClick={() => setIsDisplaySettingsOpen(true)}
+              className="p-2 rounded-xl text-stone-700 hover:text-orange-600 hover:bg-orange-50 active:scale-95 transition min-w-[44px] min-h-[44px] flex items-center justify-center border border-stone-200/70"
+              aria-label="Pengaturan Ukuran Tampilan"
+              title="Pengaturan Ukuran Tampilan"
+            >
+              <Settings className="w-5 h-5 text-slate-800" />
+            </button>
+          </div>
         </div>
       </header>
+
+      <DisplaySettingsView
+        isOpen={isDisplaySettingsOpen}
+        scalePercent={scalePercent}
+        onChangeScale={handleChangeScale}
+        onClose={() => setIsDisplaySettingsOpen(false)}
+      />
 
       {/* Sidebar Drawer */}
       {onNavigate && (

@@ -119,7 +119,7 @@ export const StockInView: React.FC<StockInViewProps> = ({
           <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">
             Belanja Stok Hari Ini
           </span>
-          <div className="text-base font-black text-slate-900 mt-1 truncate">
+          <div className="text-base font-black text-slate-900 mt-1 break-words">
             {formatCurrency(totalValueInToday)}
           </div>
           <span className="text-[10px] text-emerald-600 font-medium">
@@ -167,7 +167,7 @@ export const StockInView: React.FC<StockInViewProps> = ({
                   className="flex items-center justify-between p-2 rounded-xl hover:bg-stone-50 transition border border-stone-100"
                 >
                   <div className="min-w-0 flex-1 mr-2">
-                    <p className="text-xs font-bold text-slate-900 truncate">{p.name}</p>
+                    <p className="text-xs font-bold text-slate-900 break-words leading-snug">{p.name}</p>
                     <p className="text-[11px] text-stone-500">
                       Stok saat ini: <span className="font-bold text-slate-700">{p.current_stock}</span> • Modal: {formatCurrency(p.cost_price)}
                     </p>

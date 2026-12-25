@@ -75,9 +75,9 @@ export const DebtsView: React.FC = () => {
     <div className="flex-1 pb-24 overflow-y-auto">
       {/* Top Header Summary Cards (Piutang / Kasbon) */}
       <div className="px-4 pt-4 pb-2">
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5">
           {/* Kasbon Belum Lunas */}
-          <div className="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-100 flex flex-col justify-between shadow-xs">
+          <div className="w-full p-4 rounded-2xl bg-sky-50/80 border border-sky-100 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider">
                 Belum Lunas
@@ -97,7 +97,7 @@ export const DebtsView: React.FC = () => {
           </div>
 
           {/* Kasbon Sudah Lunas */}
-          <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100 flex flex-col justify-between shadow-xs">
+          <div className="w-full p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
                 Sudah Lunas
@@ -119,8 +119,8 @@ export const DebtsView: React.FC = () => {
       </div>
 
       {/* Search Bar & Add Button */}
-      <div className="px-4 mt-2 flex items-center space-x-2">
-        <div className="relative flex-1">
+      <div className="px-4 mt-2 flex flex-col space-y-2">
+        <div className="relative w-full">
           <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -142,7 +142,7 @@ export const DebtsView: React.FC = () => {
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center justify-center space-x-1.5 px-3.5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-md shadow-sky-600/20 active:scale-95 transition min-h-[44px] shrink-0"
+          className="w-full flex items-center justify-center space-x-1.5 px-3.5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-md shadow-sky-600/20 active:scale-[0.99] transition min-h-[44px]"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Tambah Kasbon</span>

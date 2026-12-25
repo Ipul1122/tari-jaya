@@ -44,14 +44,14 @@ export const SingleProductCard: React.FC<SingleProductCardProps> = ({
           title="Klik untuk melihat detail & riwayat pasokan barang"
         >
           <div className="flex items-center space-x-1.5">
-            <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-snug truncate group-hover:text-orange-600 transition">
+            <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-snug break-words group-hover:text-orange-600 transition">
               {product.name}
             </h3>
             <Boxes className="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition shrink-0 opacity-0 group-hover:opacity-100" />
           </div>
 
           {product.notes && (
-            <p className="text-[11px] text-stone-500 truncate mt-1 italic">
+            <p className="text-[11px] text-stone-500 break-words leading-snug mt-1 italic">
               {product.notes}
             </p>
           )}
@@ -160,7 +160,7 @@ export const SingleProductCard: React.FC<SingleProductCardProps> = ({
           className="py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm active:scale-95 transition min-h-[44px]"
         >
           <Plus className="w-3.5 h-3.5 stroke-[3]" />
-          <span>Masuk</span>
+          <span>Barang</span>
         </button>
         <button
           type="button"
@@ -168,7 +168,7 @@ export const SingleProductCard: React.FC<SingleProductCardProps> = ({
           className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm active:scale-95 transition min-h-[44px]"
         >
           <Minus className="w-3.5 h-3.5 stroke-[3]" />
-          <span>Keluar</span>
+          <span>Kasir</span>
         </button>
       </div>
     </div>

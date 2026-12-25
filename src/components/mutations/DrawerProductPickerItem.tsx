@@ -43,7 +43,7 @@ export const DrawerProductPickerItem: React.FC<DrawerProductPickerItemProps> = (
       {/* Product Meta */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
-          <h4 className="text-xs font-bold text-slate-900 truncate">{product.name}</h4>
+          <h4 className="text-xs font-bold text-slate-900 break-words leading-snug">{product.name}</h4>
           {isDuplicate && (
             <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
               Wadah #{product.id}
@@ -57,7 +57,7 @@ export const DrawerProductPickerItem: React.FC<DrawerProductPickerItemProps> = (
             <span className="font-bold text-[10px] text-amber-700 uppercase tracking-wider shrink-0">
               Catatan:
             </span>
-            <span className="font-medium truncate max-w-[220px]">{product.notes}</span>
+            <span className="font-medium break-words leading-snug">{product.notes}</span>
           </div>
         ) : isDuplicate ? (
           <div className="mt-1 text-[10px] text-stone-400 italic">

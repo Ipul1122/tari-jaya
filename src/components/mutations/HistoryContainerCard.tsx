@@ -78,8 +78,8 @@ export const HistoryContainerCard: React.FC<HistoryContainerCardProps> = ({
 
           {/* Title & Badges */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center space-x-2">
-              <h4 className="text-sm font-extrabold text-slate-900 truncate">
+            <div className="flex items-start flex-wrap gap-1.5">
+              <h4 className="text-sm font-extrabold text-slate-900 break-words leading-snug">
                 {container.title}
               </h4>
               {isStockIn ? (
@@ -100,7 +100,7 @@ export const HistoryContainerCard: React.FC<HistoryContainerCardProps> = ({
               )}
             </div>
 
-            <p className="text-[11px] text-stone-500 font-medium mt-0.5 truncate">
+            <p className="text-[11px] text-stone-500 font-medium mt-0.5 break-words">
               {container.itemTypesCount} Jenis Barang • {formatNumber(container.totalUnits)} unit {isStockIn ? 'diterima' : 'keluar'}
             </p>
           </div>
@@ -168,11 +168,11 @@ export const HistoryContainerCard: React.FC<HistoryContainerCardProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center space-x-1.5">
                       {isStockIn ? (
-                        <PackagePlus className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <PackagePlus className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                       ) : (
-                        <ShoppingBag className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <ShoppingBag className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
                       )}
-                      <p className="text-xs font-bold text-slate-900 truncate">
+                      <p className="text-xs font-bold text-slate-900 break-words leading-snug">
                         {m.product_name}
                       </p>
                     </div>
@@ -189,7 +189,7 @@ export const HistoryContainerCard: React.FC<HistoryContainerCardProps> = ({
                     </div>
 
                     {m.notes && (
-                      <p className="text-[10px] text-stone-500 mt-1 italic truncate">
+                      <p className="text-[10px] text-stone-500 mt-1 italic break-words leading-snug">
                         Catatan: {m.notes}
                       </p>
                     )}

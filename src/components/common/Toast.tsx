@@ -61,7 +61,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             >
               <div className="flex items-center space-x-3 overflow-hidden">
                 {icon}
-                <p className="text-xs font-bold leading-snug truncate text-slate-900">{toast.message}</p>
+                <p className="text-xs font-bold leading-snug break-words text-slate-900">{toast.message}</p>
               </div>
               <button
                 onClick={() => removeToast(toast.id)}

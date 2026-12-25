@@ -71,7 +71,7 @@ export const DrawerReviewItemRow: React.FC<DrawerReviewItemRowProps> = ({
       {/* Row 1: Item Name, Stock Info & Delete button */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h4 className="text-xs font-bold text-slate-900 truncate">
+          <h4 className="text-xs font-bold text-slate-900 break-words leading-snug">
             {item.product.name}
           </h4>
           <span className="text-[10px] font-mono text-stone-500 block">
@@ -80,7 +80,7 @@ export const DrawerReviewItemRow: React.FC<DrawerReviewItemRowProps> = ({
           {item.product.notes && (
             <div className="mt-1 flex items-center space-x-1 text-[10px] text-amber-900 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/80 max-w-fit">
               <span className="font-bold text-amber-700 uppercase tracking-wider shrink-0">Catatan:</span>
-              <span className="truncate max-w-[200px]">{item.product.notes}</span>
+              <span className="break-words leading-snug">{item.product.notes}</span>
             </div>
           )}
         </div>
