@@ -37,27 +37,32 @@ export function generateReceiptHtml(receipt: ReceiptData): string {
   <title>Struk - Tari Jaya</title>
   <style>
     @page {
-      size: auto;
-      margin: 4mm;
+      size: 58mm auto;
+      margin: 0;
     }
     * {
       box-sizing: border-box;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+    html, body {
+      width: 58mm;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
     body {
       font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
+      font-size: 10px;
       line-height: 1.3;
       color: #000;
-      background: #fff;
-      margin: 0;
-      padding: 4px;
+      padding: 2mm 2.5mm;
     }
     .receipt {
-      max-width: 320px;
-      margin: 0 auto;
-      padding: 4px;
+      width: 100%;
+      max-width: 53mm;
+      margin: 0;
+      padding: 0;
     }
     .text-center { text-align: center; }
     .dashed { border-bottom: 1px dashed #000; margin: 6px 0; }

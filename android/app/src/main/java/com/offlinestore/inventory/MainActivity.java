@@ -74,7 +74,18 @@ public class MainActivity extends BridgeActivity {
                             PrintManager printManager = (PrintManager) context.getSystemService(Context.PRINT_SERVICE);
                             if (printManager != null) {
                                 PrintDocumentAdapter printAdapter = view.createPrintDocumentAdapter("Struk-Tari-Jaya");
-                                printManager.print("Struk-Tari-Jaya", printAdapter, new PrintAttributes.Builder().build());
+                                // 58mm width (~2283 mils) x 210mm (~8267 mils) receipt roll size
+                                PrintAttributes.MediaSize receiptSize = new PrintAttributes.MediaSize(
+                                    "RECEIPT_58MM",
+                                    "Struk 58mm",
+                                    2283,
+                                    8267
+                                );
+                                PrintAttributes attrs = new PrintAttributes.Builder()
+                                    .setMediaSize(receiptSize)
+                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                    .build();
+                                printManager.print("Struk-Tari-Jaya", printAdapter, attrs);
                             }
                         }
                     });
@@ -642,6 +653,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ThermalPrinterPlugin.class);
         super.onCreate(savedInstanceState);
         if (bridge != null && bridge.getWebView() != null) {
             bridge.getWebView().addJavascriptInterface(new AndroidPrintBridge(this), "AndroidPrint");

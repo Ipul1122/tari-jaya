@@ -1,3 +1,4 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { ReceiptData } from '../types/receipt';
 import { buildEscPosReceiptBase64 } from './escPosReceipt';
 
@@ -6,7 +7,20 @@ export interface PairedBluetoothPrinter {
   address: string;
   isPrinterLike?: boolean;
   deviceType?: string;
+  isPaired?: boolean;
 }
+
+interface ThermalPrinterPlugin {
+  getStatus: () => Promise<{ supported: boolean; enabled: boolean; hasPermission: boolean }>;
+  requestBtPermission: () => Promise<{ granted: boolean }>;
+  openBluetoothSettings: () => Promise<void>;
+  enableBluetooth: () => Promise<{ enabled: boolean; prompted?: boolean }>;
+  getPairedPrinters: () => Promise<{ printers: PairedBluetoothPrinter[] }>;
+  scanPrinters: () => Promise<{ printers: PairedBluetoothPrinter[] }>;
+  printEscPos: (options: { macAddress: string; base64Data: string }) => Promise<void>;
+}
+
+const ThermalPrinter = registerPlugin<ThermalPrinterPlugin>('ThermalPrinter');
 
 interface AndroidThermalPrintBridge {
   isBluetoothSupported: () => boolean;
@@ -50,7 +64,12 @@ function ensureGlobalResultHandler(): void {
   }
 }
 
+function hasCapacitorPlugin(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('ThermalPrinter');
+}
+
 export function isThermalBridgeAvailable(): boolean {
+  if (hasCapacitorPlugin()) return true;
   return (
     typeof window !== 'undefined' &&
     Boolean(window.AndroidThermalPrint) &&
@@ -58,12 +77,26 @@ export function isThermalBridgeAvailable(): boolean {
   );
 }
 
-export function getThermalPrinterStatus(): {
+export async function getThermalPrinterStatus(): Promise<{
   available: boolean;
   supported: boolean;
   enabled: boolean;
   hasPermission: boolean;
-} {
+}> {
+  if (hasCapacitorPlugin()) {
+    try {
+      const res = await ThermalPrinter.getStatus();
+      return {
+        available: true,
+        supported: Boolean(res.supported),
+        enabled: Boolean(res.enabled),
+        hasPermission: Boolean(res.hasPermission),
+      };
+    } catch {
+      // fall through to JS interface
+    }
+  }
+
   const bridge = typeof window !== 'undefined' ? window.AndroidThermalPrint : undefined;
   if (!bridge) {
     return { available: false, supported: false, enabled: false, hasPermission: false };
@@ -76,10 +109,19 @@ export function getThermalPrinterStatus(): {
   };
 }
 
-export function requestBluetoothPermission(): Promise<boolean> {
+export async function requestBluetoothPermission(): Promise<boolean> {
+  if (hasCapacitorPlugin()) {
+    try {
+      const res = await ThermalPrinter.requestBtPermission();
+      return Boolean(res.granted);
+    } catch {
+      // fall through
+    }
+  }
+
   const bridge = typeof window !== 'undefined' ? window.AndroidThermalPrint : undefined;
-  if (!bridge) return Promise.resolve(false);
-  if (bridge.hasBluetoothPermission()) return Promise.resolve(true);
+  if (!bridge) return false;
+  if (bridge.hasBluetoothPermission()) return true;
 
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
@@ -94,11 +136,64 @@ export function requestBluetoothPermission(): Promise<boolean> {
   });
 }
 
-export function openBluetoothSettings(): void {
+export async function openBluetoothSettings(): Promise<void> {
+  if (hasCapacitorPlugin()) {
+    try {
+      await ThermalPrinter.openBluetoothSettings();
+      return;
+    } catch {
+      // fall through
+    }
+  }
   window.AndroidThermalPrint?.openBluetoothSettings();
 }
 
-export function getPairedPrinters(): PairedBluetoothPrinter[] {
+export async function enableBluetooth(): Promise<boolean> {
+  if (hasCapacitorPlugin()) {
+    try {
+      const res = await ThermalPrinter.enableBluetooth();
+      return Boolean(res.enabled);
+    } catch {
+      await openBluetoothSettings();
+      return false;
+    }
+  }
+  await openBluetoothSettings();
+  return false;
+}
+
+export async function scanBluetoothPrinters(): Promise<PairedBluetoothPrinter[]> {
+  if (hasCapacitorPlugin()) {
+    try {
+      const res = await ThermalPrinter.scanPrinters();
+      if (Array.isArray(res.printers)) {
+        return res.printers.filter(
+          (item): item is PairedBluetoothPrinter =>
+            Boolean(item) && typeof item.address === 'string' && typeof item.name === 'string'
+        );
+      }
+    } catch {
+      // fall through to paired list
+    }
+  }
+  return getPairedPrinters();
+}
+
+export async function getPairedPrinters(): Promise<PairedBluetoothPrinter[]> {
+  if (hasCapacitorPlugin()) {
+    try {
+      const res = await ThermalPrinter.getPairedPrinters();
+      if (Array.isArray(res.printers)) {
+        return res.printers.filter(
+          (item): item is PairedBluetoothPrinter =>
+            Boolean(item) && typeof item.address === 'string' && typeof item.name === 'string'
+        );
+      }
+    } catch {
+      // fall through
+    }
+  }
+
   const bridge = typeof window !== 'undefined' ? window.AndroidThermalPrint : undefined;
   if (!bridge) return [];
   try {
@@ -147,10 +242,15 @@ export function clearSavedPrinter(): void {
   }
 }
 
-export function printRawEscPosBase64(macAddress: string, base64: string): Promise<void> {
+export async function printRawEscPosBase64(macAddress: string, base64: string): Promise<void> {
+  if (hasCapacitorPlugin()) {
+    await ThermalPrinter.printEscPos({ macAddress, base64Data: base64 });
+    return;
+  }
+
   const bridge = typeof window !== 'undefined' ? window.AndroidThermalPrint : undefined;
   if (!bridge) {
-    return Promise.reject(new Error('Printer Bluetooth hanya tersedia di aplikasi Android.'));
+    throw new Error('Printer Bluetooth hanya tersedia di aplikasi Android.');
   }
 
   ensureGlobalResultHandler();
