@@ -148,11 +148,14 @@ export const BluetoothPrintView: React.FC<BluetoothPrintViewProps> = ({
 
     setIsScanning(true);
     try {
-      const found = await scanBluetoothPrinters();
+      const result = await scanBluetoothPrinters();
+      const found = result.printers;
       setPrinters(found);
-      if (found.length === 0) {
+      if (result.scanError) {
+        setErrorMsg(`Info scan: ${result.scanError}`);
+      } else if (found.length === 0) {
         setErrorMsg(
-          'Belum ada printer ditemukan. Pastikan printer RPP02N menyala, lalu coba tekan "Cari Printer" lagi atau pasangkan via Pengaturan Bluetooth (PIN: 0000 / 1234).'
+          'Belum ada perangkat Bluetooth ditemukan. Pastikan: (1) Printer menyala, (2) Bluetooth & Lokasi/GPS HP aktif, atau pasangkan dulu via Pengaturan Bluetooth (PIN: 0000 / 1234).'
         );
       } else {
         const rpp = found.find((p) => p.name.toLowerCase().includes('rpp'));
@@ -355,7 +358,7 @@ export const BluetoothPrintView: React.FC<BluetoothPrintViewProps> = ({
         <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900">
-              2. Cari &amp; Pilih Printer Bluetooth (RPP02N)
+              2. Cari &amp; Pilih Printer Bluetooth
             </span>
           </div>
 
@@ -370,7 +373,7 @@ export const BluetoothPrintView: React.FC<BluetoothPrintViewProps> = ({
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            <span>{isScanning ? 'Mencari Printer Bluetooth...' : 'Cari Printer Bluetooth (RPP02N)'}</span>
+            <span>{isScanning ? 'Mencari Perangkat Bluetooth...' : 'Cari Printer Bluetooth Sekitar'}</span>
           </button>
 
           {/* Search Filter Input */}

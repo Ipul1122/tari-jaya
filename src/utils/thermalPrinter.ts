@@ -10,13 +10,20 @@ export interface PairedBluetoothPrinter {
   isPaired?: boolean;
 }
 
+export interface ScanPrintersResult {
+  printers: PairedBluetoothPrinter[];
+  discoveryStarted?: boolean;
+  bleScanStarted?: boolean;
+  scanError?: string;
+}
+
 interface ThermalPrinterPlugin {
   getStatus: () => Promise<{ supported: boolean; enabled: boolean; hasPermission: boolean }>;
   requestBtPermission: () => Promise<{ granted: boolean }>;
   openBluetoothSettings: () => Promise<void>;
   enableBluetooth: () => Promise<{ enabled: boolean; prompted?: boolean }>;
   getPairedPrinters: () => Promise<{ printers: PairedBluetoothPrinter[] }>;
-  scanPrinters: () => Promise<{ printers: PairedBluetoothPrinter[] }>;
+  scanPrinters: () => Promise<ScanPrintersResult>;
   printEscPos: (options: { macAddress: string; base64Data: string }) => Promise<void>;
 }
 
@@ -162,21 +169,32 @@ export async function enableBluetooth(): Promise<boolean> {
   return false;
 }
 
-export async function scanBluetoothPrinters(): Promise<PairedBluetoothPrinter[]> {
+export async function scanBluetoothPrinters(): Promise<ScanPrintersResult> {
   if (hasCapacitorPlugin()) {
     try {
       const res = await ThermalPrinter.scanPrinters();
-      if (Array.isArray(res.printers)) {
-        return res.printers.filter(
-          (item): item is PairedBluetoothPrinter =>
-            Boolean(item) && typeof item.address === 'string' && typeof item.name === 'string'
-        );
-      }
-    } catch {
-      // fall through to paired list
+      const printers = Array.isArray(res.printers)
+        ? res.printers.filter(
+            (item): item is PairedBluetoothPrinter =>
+              Boolean(item) && typeof item.address === 'string' && typeof item.name === 'string'
+          )
+        : [];
+      return {
+        printers,
+        discoveryStarted: res.discoveryStarted,
+        bleScanStarted: res.bleScanStarted,
+        scanError: res.scanError,
+      };
+    } catch (err) {
+      const fallback = await getPairedPrinters();
+      return {
+        printers: fallback,
+        scanError: err instanceof Error ? err.message : 'Scan gagal, menampilkan perangkat tersambung.',
+      };
     }
   }
-  return getPairedPrinters();
+  const fallback = await getPairedPrinters();
+  return { printers: fallback };
 }
 
 export async function getPairedPrinters(): Promise<PairedBluetoothPrinter[]> {

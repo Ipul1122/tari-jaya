@@ -11,6 +11,9 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.bluetooth.BluetoothProfile;
 import android.bluetooth.BluetoothSocket;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -24,7 +27,6 @@ import android.util.Base64;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
-import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -57,6 +59,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
                 Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.BLUETOOTH_SCAN
             }
+        ),
+        @Permission(
+            alias = "location",
+            strings = {
+                Manifest.permission.ACCESS_FINE_LOCATION
+            }
         )
     }
 )
@@ -68,10 +76,14 @@ public class ThermalPrinterPlugin extends Plugin {
 
     private boolean hasBtConnectPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH_CONNECT)
+            boolean connect = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH_CONNECT)
                 == PackageManager.PERMISSION_GRANTED;
+            boolean scan = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH_SCAN)
+                == PackageManager.PERMISSION_GRANTED;
+            return connect && scan;
         }
-        return true;
+        return ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED;
     }
 
     @PluginMethod
@@ -81,23 +93,28 @@ public class ThermalPrinterPlugin extends Plugin {
         ret.put("supported", adapter != null);
         ret.put("enabled", adapter != null && adapter.isEnabled());
         ret.put("hasPermission", hasBtConnectPermission());
+        ret.put("sdkInt", Build.VERSION.SDK_INT);
         call.resolve(ret);
     }
 
     @PluginMethod
     public void requestBtPermission(PluginCall call) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || hasBtConnectPermission()) {
+        if (hasBtConnectPermission()) {
             JSObject ret = new JSObject();
             ret.put("granted", true);
             call.resolve(ret);
             return;
         }
-        requestPermissionForAlias("bluetooth", call, "bluetoothPermsCallback");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            requestPermissionForAlias("bluetooth", call, "bluetoothPermsCallback");
+        } else {
+            requestPermissionForAlias("location", call, "bluetoothPermsCallback");
+        }
     }
 
     @PermissionCallback
     private void bluetoothPermsCallback(PluginCall call) {
-        boolean granted = getPermissionState("bluetooth") == PermissionState.GRANTED || hasBtConnectPermission();
+        boolean granted = hasBtConnectPermission();
         JSObject ret = new JSObject();
         ret.put("granted", granted);
         call.resolve(ret);
@@ -156,20 +173,26 @@ public class ThermalPrinterPlugin extends Plugin {
         }
 
         final Map<String, BluetoothDevice> foundMap = new LinkedHashMap<>();
+        int pairedCount = 0;
         try {
             Set<BluetoothDevice> bonded = adapter.getBondedDevices();
             if (bonded != null) {
                 for (BluetoothDevice d : bonded) {
                     if (d != null && d.getAddress() != null) {
                         foundMap.put(d.getAddress(), d);
+                        pairedCount++;
                     }
                 }
             }
         } catch (Exception ignored) {
         }
 
+        final int initialPairedCount = pairedCount;
         final AtomicBoolean resolved = new AtomicBoolean(false);
         final Context ctx = getContext();
+        final boolean[] discoveryStarted = new boolean[] { false };
+        final boolean[] bleScanStarted = new boolean[] { false };
+        final String[] scanError = new String[] { "" };
 
         final BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override
@@ -178,6 +201,22 @@ public class ThermalPrinterPlugin extends Plugin {
                     BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                     if (device != null && device.getAddress() != null) {
                         synchronized (foundMap) {
+                            foundMap.put(device.getAddress(), device);
+                        }
+                    }
+                }
+            }
+        };
+
+        final BluetoothLeScanner bleScanner = adapter.getBluetoothLeScanner();
+        final ScanCallback bleCallback = new ScanCallback() {
+            @Override
+            public void onScanResult(int callbackType, ScanResult result) {
+                if (result == null) return;
+                BluetoothDevice device = result.getDevice();
+                if (device != null && device.getAddress() != null) {
+                    synchronized (foundMap) {
+                        if (!foundMap.containsKey(device.getAddress())) {
                             foundMap.put(device.getAddress(), device);
                         }
                     }
@@ -195,8 +234,20 @@ public class ThermalPrinterPlugin extends Plugin {
             if (adapter.isDiscovering()) {
                 adapter.cancelDiscovery();
             }
-            adapter.startDiscovery();
-        } catch (Exception ignored) {
+            discoveryStarted[0] = adapter.startDiscovery();
+        } catch (Exception e) {
+            scanError[0] = e.getMessage() != null ? e.getMessage() : "Classic scan gagal";
+        }
+
+        try {
+            if (bleScanner != null) {
+                bleScanner.startScan(bleCallback);
+                bleScanStarted[0] = true;
+            }
+        } catch (Exception e) {
+            if (scanError[0].isEmpty()) {
+                scanError[0] = e.getMessage() != null ? e.getMessage() : "BLE scan gagal";
+            }
         }
 
         mainHandler.postDelayed(new Runnable() {
@@ -206,6 +257,12 @@ public class ThermalPrinterPlugin extends Plugin {
                 try {
                     if (adapter.isDiscovering()) {
                         adapter.cancelDiscovery();
+                    }
+                } catch (Exception ignored) {
+                }
+                try {
+                    if (bleScanner != null && bleScanStarted[0]) {
+                        bleScanner.stopScan(bleCallback);
                     }
                 } catch (Exception ignored) {
                 }
@@ -235,7 +292,7 @@ public class ThermalPrinterPlugin extends Plugin {
                     try {
                         JSObject obj = new JSObject();
                         String name = device.getName();
-                        obj.put("name", name != null && !name.trim().isEmpty() ? name : "Perangkat Bluetooth");
+                        obj.put("name", name != null && !name.trim().isEmpty() ? name : "Perangkat (" + device.getAddress() + ")");
                         obj.put("address", device.getAddress());
                         obj.put("isPrinterLike", isLikelyPrinter(device));
                         obj.put("deviceType", getDeviceTypeLabel(device.getType()));
@@ -247,6 +304,10 @@ public class ThermalPrinterPlugin extends Plugin {
 
                 JSObject ret = new JSObject();
                 ret.put("printers", arr);
+                ret.put("pairedCount", initialPairedCount);
+                ret.put("discoveryStarted", discoveryStarted[0]);
+                ret.put("bleScanStarted", bleScanStarted[0]);
+                ret.put("scanError", scanError[0]);
                 call.resolve(ret);
             }
         }, 5000);
