@@ -3,17 +3,33 @@ import type { ReceiptData } from '../../types/receipt';
 import { ReceiptContent } from './ReceiptContent';
 import { formatReceiptWhatsAppText } from '../../utils/receiptGenerator';
 import { printReceipt } from '../../utils/printReceipt';
+import {
+  clearSavedPrinter,
+  getPairedPrinters,
+  getSavedPrinter,
+  getThermalPrinterStatus,
+  isThermalBridgeAvailable,
+  openBluetoothSettings,
+  printThermalReceipt,
+  requestBluetoothPermission,
+  savePrinter,
+  type PairedBluetoothPrinter,
+} from '../../utils/thermalPrinter';
 import { getKnownCustomers } from '../../db/debtOperations';
 import { useToast } from '../common/Toast';
-import { 
-  X, 
-  Printer, 
-  MessageCircle, 
-  Copy, 
-  Check, 
+import {
+  X,
+  Printer,
+  MessageCircle,
+  Copy,
+  Check,
   Receipt,
   Phone,
-  AlertCircle
+  AlertCircle,
+  Bluetooth,
+  RefreshCw,
+  Settings,
+  Loader2,
 } from 'lucide-react';
 
 interface ReceiptModalProps {
@@ -31,6 +47,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const [copied, setCopied] = useState<boolean>(false);
   const [phone, setPhone] = useState<string>('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [isPrinting, setIsPrinting] = useState<boolean>(false);
+  const [showPrinterPicker, setShowPrinterPicker] = useState<boolean>(false);
+  const [savedPrinter, setSavedPrinter] = useState<PairedBluetoothPrinter | null>(() =>
+    getSavedPrinter()
+  );
+  const [pairedPrinters, setPairedPrinters] = useState<PairedBluetoothPrinter[]>([]);
+  const [btStatusMessage, setBtStatusMessage] = useState<string | null>(null);
+  const hasThermalBridge = isThermalBridgeAvailable();
 
   useEffect(() => {
     if (!isOpen || !receipt) return;
@@ -65,7 +89,94 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
   if (!isOpen || !receipt || !currentReceipt) return null;
 
-  const handlePrint = () => {
+  const refreshPairedPrinters = async () => {
+    if (!hasThermalBridge) return;
+    setBtStatusMessage(null);
+    let status = getThermalPrinterStatus();
+    if (!status.supported) {
+      setBtStatusMessage('Perangkat ini tidak mendukung Bluetooth.');
+      setPairedPrinters([]);
+      return;
+    }
+    if (!status.hasPermission) {
+      const granted = await requestBluetoothPermission();
+      status = getThermalPrinterStatus();
+      if (!granted && !status.hasPermission) {
+        setBtStatusMessage('Izin Bluetooth diperlukan untuk melihat printer.');
+        setPairedPrinters([]);
+        return;
+      }
+    }
+    if (!status.enabled) {
+      setBtStatusMessage('Bluetooth HP belum aktif. Aktifkan Bluetooth lalu Muat Ulang.');
+      setPairedPrinters([]);
+      return;
+    }
+    const list = getPairedPrinters();
+    setPairedPrinters(list);
+    if (list.length === 0) {
+      setBtStatusMessage(
+        'Belum ada printer yang dipasangkan. Buka Pengaturan Bluetooth HP dan hubungkan ke printer (misal RPP02N, PIN: 0000 / 1234).'
+      );
+    }
+  };
+
+  const handleOpenPrinterPicker = async () => {
+    const next = !showPrinterPicker;
+    setShowPrinterPicker(next);
+    if (next) {
+      await refreshPairedPrinters();
+    }
+  };
+
+  const handleSelectPrinter = (printer: PairedBluetoothPrinter) => {
+    savePrinter(printer);
+    setSavedPrinter(printer);
+    setShowPrinterPicker(false);
+    showToast(`Printer dipilih: ${printer.name}`, 'success');
+  };
+
+  const handlePrint = async () => {
+    if (!hasThermalBridge) {
+      printReceipt(currentReceipt);
+      return;
+    }
+
+    if (!savedPrinter) {
+      setShowPrinterPicker(true);
+      await refreshPairedPrinters();
+      showToast('Pilih printer Bluetooth terlebih dahulu', 'info');
+      return;
+    }
+
+    const status = getThermalPrinterStatus();
+    if (!status.hasPermission) {
+      const granted = await requestBluetoothPermission();
+      if (!granted) {
+        showToast('Izin Bluetooth diperlukan untuk mencetak struk', 'error');
+        return;
+      }
+    }
+    if (!getThermalPrinterStatus().enabled) {
+      showToast('Aktifkan Bluetooth HP terlebih dahulu', 'error');
+      setShowPrinterPicker(true);
+      await refreshPairedPrinters();
+      return;
+    }
+
+    setIsPrinting(true);
+    try {
+      await printThermalReceipt(savedPrinter.address, currentReceipt);
+      showToast(`Struk berhasil dicetak ke ${savedPrinter.name}`, 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mencetak struk Bluetooth';
+      showToast(msg, 'error');
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
+  const handleSystemPrint = () => {
     printReceipt(currentReceipt);
   };
 
@@ -216,16 +327,131 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
           )}
         </div>
 
+        {/* Thermal Bluetooth Printer Bar (Android APK only) */}
+        {hasThermalBridge && (
+          <div className="px-3 py-2 bg-slate-50 border-t border-stone-200 no-print shrink-0 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Bluetooth className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span className="text-[11px] font-bold text-slate-700 truncate">
+                  {savedPrinter ? `Printer: ${savedPrinter.name}` : 'Printer 58mm belum dipilih'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenPrinterPicker}
+                className="text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 px-2.5 py-1 rounded-lg transition shrink-0"
+              >
+                {showPrinterPicker ? 'Tutup' : savedPrinter ? 'Ganti' : 'Pilih Printer'}
+              </button>
+            </div>
+
+            {showPrinterPicker && (
+              <div className="bg-white border border-stone-200 rounded-xl p-2.5 space-y-2 shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-800">
+                    Perangkat Bluetooth Tersambung
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openBluetoothSettings()}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 px-2 py-1 rounded-lg transition"
+                    >
+                      <Settings className="w-3 h-3" />
+                      <span>Pengaturan BT</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={refreshPairedPrinters}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Muat Ulang</span>
+                    </button>
+                  </div>
+                </div>
+
+                {btStatusMessage && (
+                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 leading-snug">
+                    {btStatusMessage}
+                  </p>
+                )}
+
+                {pairedPrinters.length > 0 && (
+                  <div className="max-h-32 overflow-y-auto space-y-1">
+                    {pairedPrinters.map((device) => {
+                      const isSelected = savedPrinter?.address === device.address;
+                      return (
+                        <button
+                          key={device.address}
+                          type="button"
+                          onClick={() => handleSelectPrinter(device)}
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left border transition ${
+                            isSelected
+                              ? 'bg-blue-50 border-blue-300 text-blue-900'
+                              : 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-slate-800'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold truncate flex items-center gap-1.5">
+                              <span>{device.name}</span>
+                              {device.isPrinterLike && (
+                                <span className="text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                  Printer
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-[10px] font-mono text-stone-500">{device.address}</p>
+                          </div>
+                          {isSelected && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="pt-1 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSystemPrint}
+                    className="text-[10px] font-semibold text-stone-500 hover:text-slate-800 underline"
+                  >
+                    Cetak via Sistem / Simpan PDF
+                  </button>
+                  {savedPrinter && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearSavedPrinter();
+                        setSavedPrinter(null);
+                      }}
+                      className="text-[10px] font-semibold text-red-600 hover:text-red-700"
+                    >
+                      Hapus Pilihan
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Modal Footer Actions */}
         <div className="p-3 bg-white border-t border-stone-200 space-y-2 shrink-0 no-print">
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center justify-center space-x-1.5 py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm active:scale-95 transition min-h-[42px]"
+              disabled={isPrinting}
+              className="flex items-center justify-center space-x-1.5 py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs shadow-sm active:scale-95 transition min-h-[42px]"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Cetak Struk</span>
+              {isPrinting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Printer className="w-3.5 h-3.5" />
+              )}
+              <span>{isPrinting ? 'Mencetak...' : 'Cetak Struk'}</span>
             </button>
 
             <button
