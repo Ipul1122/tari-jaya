@@ -1,4 +1,5 @@
 import type { ReceiptData } from '../types/receipt';
+import { getStoreProfile, hasStoreBankAccount } from './storeProfile';
 
 const LINE_WIDTH = 32; // Standard 58mm thermal printer (Font A: 32 chars/line)
 
@@ -144,6 +145,7 @@ export function buildEscPosReceiptBytes(receipt: ReceiptData): number[] {
 
   const isNyicil = receipt.paymentType === 'NYICIL';
   const remaining = receipt.remainingDebt ?? receipt.totalAmount - (receipt.paidAmount || 0);
+  const store = getStoreProfile();
 
   pushCmd(bytes, CMD.INIT);
 
@@ -151,11 +153,23 @@ export function buildEscPosReceiptBytes(receipt: ReceiptData): number[] {
   pushCmd(bytes, CMD.ALIGN_CENTER);
   pushCmd(bytes, CMD.BOLD_ON);
   pushCmd(bytes, CMD.SIZE_DOUBLE_HW);
-  pushLine(bytes, 'TARI JAYA');
+  for (const nameLine of wrapText(store.name.toUpperCase(), 16)) {
+    pushLine(bytes, nameLine);
+  }
   pushCmd(bytes, CMD.SIZE_NORMAL);
-  pushLine(bytes, 'TOKO MATERIAL & BAHAN BANGUNAN');
+  if (store.subtitle) {
+    for (const l of wrapText(store.subtitle.toUpperCase())) pushLine(bytes, l);
+  }
   pushCmd(bytes, CMD.BOLD_OFF);
-  pushLine(bytes, 'Material, Semen, Pasir & Besi');
+  if (store.tagline) {
+    for (const l of wrapText(store.tagline)) pushLine(bytes, l);
+  }
+  if (store.address) {
+    for (const l of wrapText(store.address)) pushLine(bytes, l);
+  }
+  if (store.phone) {
+    for (const l of wrapText(`Telp: ${store.phone}`)) pushLine(bytes, l);
+  }
   pushLine(bytes, dash);
 
   // Transaction Info
@@ -217,13 +231,26 @@ export function buildEscPosReceiptBytes(receipt: ReceiptData): number[] {
 
   pushLine(bytes, dash);
 
+  // Bank Account (if configured)
+  if (hasStoreBankAccount(store)) {
+    pushCmd(bytes, CMD.ALIGN_CENTER);
+    pushCmd(bytes, CMD.BOLD_ON);
+    pushLine(bytes, 'REKENING TOKO:');
+    const bankLine = [store.bankName, store.bankAccountNumber].filter(Boolean).join(' ');
+    for (const l of wrapText(bankLine)) pushLine(bytes, l);
+    pushCmd(bytes, CMD.BOLD_OFF);
+    if (store.bankAccountHolder) {
+      for (const l of wrapText(`a.n. ${store.bankAccountHolder}`)) pushLine(bytes, l);
+    }
+    pushLine(bytes, dash);
+  }
+
   // Footer
   pushCmd(bytes, CMD.ALIGN_CENTER);
   pushCmd(bytes, CMD.BOLD_ON);
   pushLine(bytes, 'TERIMA KASIH');
   pushCmd(bytes, CMD.BOLD_OFF);
-  pushLine(bytes, 'Barang yg sudah dibeli');
-  pushLine(bytes, 'mohon dicek kembali.');
+  for (const l of wrapText(store.receiptFooter)) pushLine(bytes, l);
 
   pushCmd(bytes, CMD.FEED_4);
   pushCmd(bytes, CMD.CUT_PARTIAL);

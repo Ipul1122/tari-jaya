@@ -3,6 +3,7 @@ import type { ReceiptData } from '../../types/receipt';
 import { ReceiptContent } from './ReceiptContent';
 import { BluetoothPrintView } from './BluetoothPrintView';
 import { formatReceiptWhatsAppText } from '../../utils/receiptGenerator';
+import { getStoreProfile } from '../../utils/storeProfile';
 import { getKnownCustomers } from '../../db/debtOperations';
 import { useToast } from '../common/Toast';
 import {
@@ -66,6 +67,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   }, [receipt, phone]);
 
   if (!isOpen || !receipt || !currentReceipt) return null;
+  const store = getStoreProfile();
 
   const handlePrint = () => {
     setIsBluetoothPrintOpen(true);
@@ -126,7 +128,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Struk Transaksi</h3>
-                <p className="text-[11px] text-stone-500">Tari Jaya • Bahan Bangunan</p>
+                <p className="text-[11px] text-stone-500">
+                  {store.name}{store.subtitle ? ` • ${store.subtitle}` : ''}
+                </p>
               </div>
             </div>
 

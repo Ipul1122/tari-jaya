@@ -2,6 +2,7 @@ import type { CustomerSalesContainer } from './customerGrouping';
 import type { HistoryGroupContainer } from './historyGrouping';
 import type { ReceiptData, ReceiptItem } from '../types/receipt';
 import { formatCurrency, formatNumber } from './formatters';
+import { getStoreProfile, hasStoreBankAccount } from './storeProfile';
 
 export function buildReceiptFromCustomerContainer(
   container: CustomerSalesContainer
@@ -105,9 +106,13 @@ export function formatReceiptWhatsAppText(receipt: ReceiptData): string {
     year: 'numeric',
   });
 
-  const lines = [
-    `*TARI JAYA*`,
-    `_Toko Material & Bahan Bangunan_`,
+  const store = getStoreProfile();
+  const lines = [`*${store.name.toUpperCase()}*`];
+  if (store.subtitle) lines.push(`_${store.subtitle}_`);
+  if (store.address) lines.push(store.address);
+  if (store.phone) lines.push(`Telp/WA: ${store.phone}`);
+
+  lines.push(
     `=============================`,
     `*No. Struk:* #${receipt.receiptNumber}`,
     `*Tanggal:* ${formattedDate}`,
@@ -120,8 +125,8 @@ export function formatReceiptWhatsAppText(receipt: ReceiptData): string {
     ),
     `-----------------------------`,
     `*TOTAL: ${formatCurrency(receipt.totalAmount)}*`,
-    `*STATUS: ${receipt.paymentType === 'LUNAS' ? 'LUNAS' : 'NYICIL (KASBON)'}*`,
-  ];
+    `*STATUS: ${receipt.paymentType === 'LUNAS' ? 'LUNAS' : 'NYICIL (KASBON)'}*`
+  );
 
   if (receipt.paymentType === 'NYICIL') {
     if (receipt.paidAmount !== undefined) {
@@ -135,8 +140,17 @@ export function formatReceiptWhatsAppText(receipt: ReceiptData): string {
     }
   }
 
+  if (hasStoreBankAccount(store)) {
+    lines.push(`-----------------------------`);
+    lines.push(`*REKENING TOKO:*`);
+    lines.push([store.bankName, store.bankAccountNumber].filter(Boolean).join(' - '));
+    if (store.bankAccountHolder) {
+      lines.push(`a.n. ${store.bankAccountHolder}`);
+    }
+  }
+
   lines.push(`=============================`);
-  lines.push(`_Terima Kasih atas belanja di Tari Jaya!_`);
+  lines.push(`_Terima Kasih atas belanja di ${store.name}!_`);
 
   return lines.join('\n');
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ReceiptData } from '../../types/receipt';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
+import { getStoreProfile, hasStoreBankAccount } from '../../utils/storeProfile';
 
 interface ReceiptContentProps {
   receipt: ReceiptData;
@@ -20,6 +21,8 @@ export const ReceiptContent: React.FC<ReceiptContentProps> = ({ receipt }) => {
   });
 
   const isNyicil = receipt.paymentType === 'NYICIL';
+  const store = getStoreProfile();
+  const hasBank = hasStoreBankAccount(store);
 
   return (
     <div
@@ -29,14 +32,28 @@ export const ReceiptContent: React.FC<ReceiptContentProps> = ({ receipt }) => {
       {/* Header Toko */}
       <div className="text-center pb-3 border-b-2 border-dashed border-stone-300">
         <h2 className="text-base font-black tracking-tight text-slate-900 uppercase">
-          Tari Jaya
+          {store.name}
         </h2>
-        <p className="text-[11px] font-bold text-stone-600 mt-0.5">
-          Toko Material & Bahan Bangunan
-        </p>
-        <p className="text-[10px] text-stone-400 mt-0.5">
-          Penyedia Material, Semen, Pasir & Besi
-        </p>
+        {store.subtitle && (
+          <p className="text-[11px] font-bold text-stone-600 mt-0.5">
+            {store.subtitle}
+          </p>
+        )}
+        {store.tagline && (
+          <p className="text-[10px] text-stone-400 mt-0.5">
+            {store.tagline}
+          </p>
+        )}
+        {store.address && (
+          <p className="text-[10px] text-stone-500 mt-0.5 leading-snug">
+            {store.address}
+          </p>
+        )}
+        {store.phone && (
+          <p className="text-[10px] text-stone-500 mt-0.5">
+            Telp / WA: {store.phone}
+          </p>
+        )}
       </div>
 
       {/* Info Transaksi & Customer */}
@@ -128,14 +145,31 @@ export const ReceiptContent: React.FC<ReceiptContentProps> = ({ receipt }) => {
         )}
       </div>
 
+      {/* Rekening Pembayaran Toko (jika diisi) */}
+      {hasBank && (
+        <div className="py-2.5 border-b border-dashed border-stone-300 text-center space-y-0.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+            Transfer / Rekening Toko
+          </p>
+          <p className="text-[11px] font-extrabold text-slate-900">
+            {[store.bankName, store.bankAccountNumber].filter(Boolean).join(' • ')}
+          </p>
+          {store.bankAccountHolder && (
+            <p className="text-[10px] text-stone-600 font-semibold">
+              a.n. {store.bankAccountHolder}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Footer Struk */}
       <div className="pt-3 text-center space-y-1">
         <p className="text-[10px] text-stone-400">{formattedDate}</p>
         <p className="font-black text-xs text-slate-900 mt-1 uppercase tracking-tight">
-          Terima Kasih atas belanja di Tari Jaya
+          Terima Kasih atas belanja di {store.name}
         </p>
         <p className="text-[10px] text-stone-400 italic">
-          Barang yang sudah dibeli mohon dicek kembali saat penerimaan.
+          {store.receiptFooter}
         </p>
       </div>
     </div>

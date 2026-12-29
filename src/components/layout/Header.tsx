@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import logoTariJaya from '../../assets/logo-tari-jaya.png';
 import { Menu, Settings } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { DisplaySettingsView } from './DisplaySettingsView';
 import { applyDisplayScale, getSavedDisplayScale } from '../../utils/displayScale';
+import {
+  DEFAULT_STORE_PROFILE,
+  getStoreProfile,
+  STORE_PROFILE_UPDATED_EVENT,
+  type StoreProfile,
+} from '../../utils/storeProfile';
 import type { AppPage } from '../../types/navigation';
 
 export interface HeaderProps {
@@ -30,6 +36,22 @@ export const Header: React.FC<HeaderProps> = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDisplaySettingsOpen, setIsDisplaySettingsOpen] = useState(false);
   const [scalePercent, setScalePercent] = useState<number>(() => getSavedDisplayScale());
+  const [storeProfile, setStoreProfile] = useState<StoreProfile>(() => getStoreProfile());
+
+  useEffect(() => {
+    const handleProfileUpdate = () => setStoreProfile(getStoreProfile());
+    window.addEventListener(STORE_PROFILE_UPDATED_EVENT, handleProfileUpdate);
+    return () => window.removeEventListener(STORE_PROFILE_UPDATED_EVENT, handleProfileUpdate);
+  }, []);
+
+  const displayTitle =
+    title === DEFAULT_STORE_PROFILE.name || activePage === 'dashboard'
+      ? storeProfile.name
+      : title;
+  const displaySubtitle =
+    subtitle === DEFAULT_STORE_PROFILE.subtitle || activePage === 'dashboard'
+      ? storeProfile.subtitle || storeProfile.address || DEFAULT_STORE_PROFILE.subtitle
+      : subtitle;
 
   const handleChangeScale = (nextPercent: number) => {
     const applied = applyDisplayScale(nextPercent);
@@ -62,9 +84,9 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div>
               <div className="flex items-center space-x-1.5">
-                <h1 className="text-sm font-bold tracking-tight text-slate-900 line-clamp-1">{title}</h1>
+                <h1 className="text-sm font-bold tracking-tight text-slate-900 line-clamp-1">{displayTitle}</h1>
               </div>
-              <p className="text-[11px] text-stone-500 font-medium truncate max-w-[190px]">{subtitle}</p>
+              <p className="text-[11px] text-stone-500 font-medium truncate max-w-[190px]">{displaySubtitle}</p>
             </div>
           </div>
 

@@ -552,7 +552,37 @@ await sendCommand('Runtime.evaluate', {
 await sleep(1200);
 await captureScreenshot('06-struk-nota-penjualan.jpg');
 
-// Close receipt modal
+// 5b. Capture Halaman Cetak Struk Bluetooth 58mm (Simulasi APK + RPP02N)
+console.log('5b. Opening Cetak Struk Bluetooth 58mm...');
+await sendCommand('Runtime.evaluate', {
+  expression: `(() => {
+    window.AndroidThermalPrint = {
+      isBluetoothSupported: () => true,
+      isBluetoothEnabled: () => true,
+      hasBluetoothPermission: () => true,
+      requestBluetoothPermission: () => {},
+      openBluetoothSettings: () => {},
+      getPairedPrinters: () => JSON.stringify([
+        { name: 'RPP02N', address: 'DC:0D:30:8A:4F:12', isPrinterLike: true, deviceType: 'Dual', isPaired: true },
+        { name: 'BT-58 Thermal', address: '66:22:19:4B:01:9E', isPrinterLike: true, deviceType: 'Classic', isPaired: true }
+      ]),
+      printEscPos: () => {}
+    };
+    const printBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Cetak Struk'));
+    if (printBtn) printBtn.click();
+  })()`
+});
+await sleep(900);
+await captureScreenshot('11-cetak-struk-bluetooth.jpg');
+
+// Close BluetoothPrintView & receipt modal
+await sendCommand('Runtime.evaluate', {
+  expression: `(() => {
+    const closeBtns = Array.from(document.querySelectorAll('button[aria-label="Tutup"]'));
+    if (closeBtns.length > 0) closeBtns[closeBtns.length - 1].click();
+  })()`
+});
+await sleep(500);
 await sendCommand('Runtime.evaluate', {
   expression: `(() => {
     const closeBtn = document.querySelector('button[aria-label="Tutup Struk"], button[aria-label="Tutup"], button[aria-label="Close"]');

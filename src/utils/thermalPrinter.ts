@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { ReceiptData } from '../types/receipt';
 import { buildEscPosReceiptBase64 } from './escPosReceipt';
+import { getStoreProfile } from './storeProfile';
 
 export interface PairedBluetoothPrinter {
   name: string;
@@ -300,7 +301,8 @@ export function printTestThermalReceipt(macAddress: string): Promise<void> {
     for (let i = 0; i < str.length; i++) lines.push(str.charCodeAt(i) & 0x7f);
     lines.push(0x0a);
   };
-  push('TARI JAYA');
+  const storeName = getStoreProfile().name.toUpperCase().replace(/[^\x20-\x7e]/g, '').slice(0, 32) || 'TARI JAYA';
+  push(storeName);
   lines.push(0x1b, 0x45, 0x00); // Bold OFF
   push('--------------------------------');
   push('TEST PRINTER 58MM BERHASIL!');

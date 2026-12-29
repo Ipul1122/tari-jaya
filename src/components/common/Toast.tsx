@@ -34,8 +34,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Toast Notification Stack - Floating Top */}
-      <div className="fixed top-3 left-0 right-0 z-50 flex flex-col items-center pointer-events-none px-4 space-y-2">
+      {/* Toast Notification Stack - Floating Top (always above all fullscreen modals) */}
+      <div className="fixed top-3 left-0 right-0 z-[200] pt-safe flex flex-col items-center pointer-events-none px-4 space-y-2">
         {toasts.map(toast => {
           let bgClass = 'bg-white text-slate-900 border-stone-300 shadow-md';
           let icon = <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />;

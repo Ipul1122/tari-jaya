@@ -1,5 +1,6 @@
 import type { ReceiptData } from '../types/receipt';
 import { formatCurrency, formatNumber } from './formatters';
+import { getStoreProfile, hasStoreBankAccount } from './storeProfile';
 
 export function generateReceiptHtml(receipt: ReceiptData): string {
   const formattedDate = new Date(receipt.date).toLocaleDateString('id-ID', {
@@ -16,6 +17,8 @@ export function generateReceiptHtml(receipt: ReceiptData): string {
 
   const isNyicil = receipt.paymentType === 'NYICIL';
   const remaining = receipt.remainingDebt ?? (receipt.totalAmount - (receipt.paidAmount || 0));
+  const store = getStoreProfile();
+  const hasBank = hasStoreBankAccount(store);
 
   const itemsHtml = receipt.items
     .map(
@@ -75,9 +78,11 @@ export function generateReceiptHtml(receipt: ReceiptData): string {
 <body>
   <div class="receipt">
     <div class="text-center">
-      <div style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">TARI JAYA</div>
-      <div style="font-size: 10px; font-weight: bold; margin-top: 1px;">TOKO MATERIAL & BAHAN BANGUNAN</div>
-      <div style="font-size: 9px; color: #444;">Penyedia Material, Semen, Pasir & Besi</div>
+      <div style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">${store.name}</div>
+      ${store.subtitle ? `<div style="font-size: 10px; font-weight: bold; margin-top: 1px;">${store.subtitle}</div>` : ''}
+      ${store.tagline ? `<div style="font-size: 9px; color: #444;">${store.tagline}</div>` : ''}
+      ${store.address ? `<div style="font-size: 9px; color: #333; margin-top: 2px;">${store.address}</div>` : ''}
+      ${store.phone ? `<div style="font-size: 9px; color: #333;">Telp: ${store.phone}</div>` : ''}
     </div>
 
     <div class="dashed"></div>
@@ -113,10 +118,22 @@ export function generateReceiptHtml(receipt: ReceiptData): string {
     }
 
     <div class="dashed"></div>
+    ${
+      hasBank
+        ? `
+    <div class="text-center" style="margin: 4px 0;">
+      <div style="font-size: 9px; font-weight: bold; text-transform: uppercase;">Rekening Toko:</div>
+      <div style="font-size: 10px; font-weight: bold;">${[store.bankName, store.bankAccountNumber].filter(Boolean).join(' - ')}</div>
+      ${store.bankAccountHolder ? `<div style="font-size: 9px;">a.n. ${store.bankAccountHolder}</div>` : ''}
+    </div>
+    <div class="dashed"></div>
+    `
+        : ''
+    }
 
     <div class="text-center" style="margin-top: 8px;">
-      <div style="font-size: 11px; font-weight: bold; text-transform: uppercase;">Terima Kasih atas belanja di Tari Jaya</div>
-      <div style="font-size: 9px; color: #555; margin-top: 2px;">Barang yang sudah dibeli mohon dicek kembali.</div>
+      <div style="font-size: 11px; font-weight: bold; text-transform: uppercase;">Terima Kasih atas belanja di ${store.name}</div>
+      <div style="font-size: 9px; color: #555; margin-top: 2px;">${store.receiptFooter}</div>
     </div>
   </div>
 </body>
