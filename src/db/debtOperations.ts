@@ -48,6 +48,46 @@ export async function createDebt(params: CreateDebtParams): Promise<number> {
 }
 
 /**
+ * Sinkronkan catatan mutasi penjualan (stock_mutations) yang terhubung dengan piutang/kasbon
+ * agar status Lunas / Sisa Kasbon selalu konsisten di Riwayat & Struk.
+ */
+async function syncLinkedMutationsForDebt(debt: DebtRecord): Promise<void> {
+  if (debt.type !== 'PIUTANG') return;
+
+  const remaining = Math.max(0, debt.total_amount - debt.paid_amount);
+  const isPaid = debt.status === 'PAID' || remaining <= 0;
+  const personLower = debt.person_name.trim().toLowerCase();
+  const debtDate = debt.created_at.slice(0, 10);
+
+  const outMutations = await db.stock_mutations.where('type').equals('OUT').toArray();
+  const matched = outMutations.filter((m) => {
+    if (debt.batch_id && m.batch_id && m.batch_id === debt.batch_id) {
+      return true;
+    }
+    if (!debt.batch_id && m.notes && m.notes.toLowerCase().includes('kasbon')) {
+      const sameDate = m.timestamp.slice(0, 10) === debtDate;
+      const sameName =
+        (m.customer_name && m.customer_name.trim().toLowerCase() === personLower) ||
+        m.notes.toLowerCase().includes(personLower);
+      return sameDate && sameName;
+    }
+    return false;
+  });
+
+  if (matched.length === 0) return;
+
+  const nextNote = isPaid
+    ? `Pembeli: ${debt.person_name} (Lunas)`
+    : `Kasbon: ${debt.person_name} (Sisa Rp ${remaining.toLocaleString('id-ID')})`;
+
+  for (const m of matched) {
+    if (m.id) {
+      await db.stock_mutations.update(m.id, { notes: nextNote });
+    }
+  }
+}
+
+/**
  * Perbarui Data Hutang / Piutang
  */
 export async function updateDebt(
@@ -73,19 +113,29 @@ export async function updateDebt(
     status = 'PARTIAL';
   }
 
+  const updatedAt = new Date().toISOString();
   const payload: Partial<DebtRecord> = {
     ...updates,
     total_amount: total,
     paid_amount: paid,
     status,
-    updated_at: new Date().toISOString()
+    updated_at: updatedAt
   };
 
   if (updates.person_name) payload.person_name = updates.person_name.trim();
   if (updates.phone !== undefined) payload.phone = updates.phone.trim() || undefined;
   if (updates.notes !== undefined) payload.notes = updates.notes.trim() || undefined;
 
-  await db.debts.update(id, payload);
+  await db.transaction('rw', [db.debts, db.stock_mutations], async () => {
+    await db.debts.update(id, payload);
+    const updatedDebt: DebtRecord = { ...existing, ...payload };
+    await syncLinkedMutationsForDebt(updatedDebt);
+  });
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tari-mutations-updated'));
+    window.dispatchEvent(new CustomEvent('tari-debts-updated'));
+  }
 }
 
 /**
@@ -97,7 +147,7 @@ export async function recordDebtPayment(id: number, paymentAmount: number): Prom
     throw new Error('Nominal pembayaran harus lebih besar dari 0');
   }
 
-  await db.transaction('rw', db.debts, async () => {
+  await db.transaction('rw', [db.debts, db.stock_mutations], async () => {
     const debt = await db.debts.get(id);
     if (!debt) throw new Error('Catatan hutang/piutang tidak ditemukan');
 
@@ -112,13 +162,26 @@ export async function recordDebtPayment(id: number, paymentAmount: number): Prom
 
     const newPaid = debt.paid_amount + amount;
     const newStatus: DebtStatus = newPaid >= debt.total_amount ? 'PAID' : 'PARTIAL';
+    const updatedAt = new Date().toISOString();
 
     await db.debts.update(id, {
       paid_amount: newPaid,
       status: newStatus,
-      updated_at: new Date().toISOString()
+      updated_at: updatedAt
+    });
+
+    await syncLinkedMutationsForDebt({
+      ...debt,
+      paid_amount: newPaid,
+      status: newStatus,
+      updated_at: updatedAt,
     });
   });
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tari-mutations-updated'));
+    window.dispatchEvent(new CustomEvent('tari-debts-updated'));
+  }
 }
 
 /**

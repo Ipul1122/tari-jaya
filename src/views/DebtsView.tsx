@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useDebts, type DebtStatusFilter } from '../hooks/useDebts';
 import { DebtCard } from '../components/debts/DebtCard';
+import { CustomerDebtGroupCard } from '../components/debts/CustomerDebtGroupCard';
 import { DebtModal } from '../components/debts/DebtModal';
 import { DebtPaymentModal } from '../components/debts/DebtPaymentModal';
 import { deleteDebt } from '../../src/db/debtOperations';
+import { groupDebtsByCustomer } from '../utils/debtGrouping';
 import { formatCurrency } from '../utils/formatters';
 import { useToast } from '../components/common/Toast';
 import { Pagination } from '../components/common/Pagination';
@@ -26,12 +28,13 @@ export const DebtsView: React.FC = () => {
     setCurrentPage(1);
   }, [statusFilter, searchQuery]);
 
-  const totalDebts = debts.length;
-  const totalPages = Math.max(1, Math.ceil(totalDebts / itemsPerPage));
+  const groupedDebts = React.useMemo(() => groupDebtsByCustomer(debts), [debts]);
+  const totalGroups = groupedDebts.length;
+  const totalPages = Math.max(1, Math.ceil(totalGroups / itemsPerPage));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedDebts = React.useMemo(() => {
-    return debts.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
-  }, [debts, safePage, itemsPerPage]);
+  const paginatedGroups = React.useMemo(() => {
+    return groupedDebts.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+  }, [groupedDebts, safePage, itemsPerPage]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [debtToEdit, setDebtToEdit] = useState<DebtRecord | null>(null);
@@ -201,24 +204,34 @@ export const DebtsView: React.FC = () => {
           </div>
         ) : (
           <>
-            {paginatedDebts.map((debt) => (
-              <DebtCard
-                key={debt.id}
-                debt={debt}
-                onPay={handlePay}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-              />
-            ))}
+            {paginatedGroups.map((group) =>
+              group.debts.length === 1 ? (
+                <DebtCard
+                  key={group.debts[0].id}
+                  debt={group.debts[0]}
+                  onPay={handlePay}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              ) : (
+                <CustomerDebtGroupCard
+                  key={group.groupKey}
+                  group={group}
+                  onPay={handlePay}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              )
+            )}
 
             <Pagination
               currentPage={safePage}
               totalPages={totalPages}
-              totalItems={totalDebts}
+              totalItems={totalGroups}
               itemsPerPage={itemsPerPage}
               onPageChange={setCurrentPage}
               onItemsPerPageChange={setItemsPerPage}
-              itemName="kasbon"
+              itemName="pelanggan"
               itemsPerPageOptions={[5, 10, 25]}
             />
           </>

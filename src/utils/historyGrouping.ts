@@ -28,7 +28,10 @@ export function groupHistoryMutations(
       // Kelompokkan penjualan berdasarkan nama pelanggan
       const customer = extractCustomerName(m);
       const key = `out-${customer.toLowerCase()}-${m.timestamp.slice(0, 10)}`;
-      const isKasbon = !!m.notes && m.notes.toLowerCase().includes('kasbon');
+      const isKasbon =
+        m.is_unpaid_kasbon !== undefined
+          ? m.is_unpaid_kasbon
+          : !!m.notes && m.notes.toLowerCase().includes('kasbon');
       const subtotal = m.quantity * m.unit_price;
 
       const existing = containerMap.get(key);

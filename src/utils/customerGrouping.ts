@@ -52,7 +52,10 @@ export function groupMutationsByCustomer(
   for (const m of outMutations) {
     const rawName = extractCustomerName(m);
     const key = rawName.toLowerCase();
-    const isKasbon = !!m.notes && m.notes.toLowerCase().includes('kasbon');
+    const isKasbon =
+      m.is_unpaid_kasbon !== undefined
+        ? m.is_unpaid_kasbon
+        : !!m.notes && m.notes.toLowerCase().includes('kasbon');
 
     const existing = groupMap.get(key);
     if (!existing) {
